@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:relief_app/services/firebase_auth.dart';
 import 'package:relief_app/utils/passwordhash.dart';
 import 'package:relief_app/view/otpverificationscreen.dart';
@@ -24,6 +25,7 @@ class _SignupState extends State<Signup> {
   String firstName = "";
   String lastName = "";
   String email = "";
+  bool isFetching = false;
   String? emailError; // For real-time email validation errors
 
   final Authentication auth = Authentication();
@@ -53,6 +55,7 @@ class _SignupState extends State<Signup> {
 
   @override
   Widget build(BuildContext context) {
+    final provider = Provider.of<AppProvider>(context, listen: false);
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: SingleChildScrollView(
@@ -155,8 +158,8 @@ class _SignupState extends State<Signup> {
                   SizedBox(
                     width: 300,
                     child: ElevatedButton(
-                      style:
-                          ElevatedButton.styleFrom(backgroundColor: Colors.orange),
+                      style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.orange),
                       onPressed: () async {
                         if (_formKey.currentState!.validate() &&
                             emailError == null) {
@@ -164,8 +167,8 @@ class _SignupState extends State<Signup> {
                           firstName = _firstnameController.text.trim();
                           lastName = _lastnameController.text.trim();
                           email = _emailController.text.trim();
-                          password =
-                              PasswordHash(password: password).encryptWithArgon2();
+                          password = PasswordHash(password: password)
+                              .encryptWithArgon2();
                           auth.createNewUserData(
                               firstName, lastName, email, password);
                           auth.sendOTP(email);
@@ -181,16 +184,19 @@ class _SignupState extends State<Signup> {
                           }
                         }
                       },
-                      child: isLoading? CircularProgressIndicator(
-                        color: Theme.of(context).colorScheme.onSurface,
-                        strokeWidth: 2,
-                      ): Text(
-                        "Create Account",
-                        style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-                      ),
+                      child: isLoading
+                          ? CircularProgressIndicator(
+                              color: Theme.of(context).colorScheme.onSurface,
+                              strokeWidth: 2,
+                            )
+                          : Text(
+                              "Create Account",
+                              style: TextStyle(
+                                  color:
+                                      Theme.of(context).colorScheme.onSurface),
+                            ),
                     ),
                   ),
-
                 ]),
               ),
               SizedBox(height: 30),
@@ -201,7 +207,7 @@ class _SignupState extends State<Signup> {
                     child: Container(
                       height: 1, // Set the line height
                       decoration:
-                      BoxDecoration(border: Border.all(color: Colors.grey)),
+                          BoxDecoration(border: Border.all(color: Colors.grey)),
                     ),
                   ),
                   Padding(
@@ -212,13 +218,16 @@ class _SignupState extends State<Signup> {
                     child: Container(
                       height: 1, // Set the line height
                       decoration:
-                      BoxDecoration(border: Border.all(color: Colors.grey)),
+                          BoxDecoration(border: Border.all(color: Colors.grey)),
                     ),
                   ),
                 ],
               ),
               SizedBox(height: 30),
-              Text("Continue in with", style: TextStyle(color: Colors.grey),),
+              Text(
+                "Continue in with",
+                style: TextStyle(color: Colors.grey),
+              ),
               SizedBox(
                 height: 10,
               ),
@@ -228,9 +237,24 @@ class _SignupState extends State<Signup> {
                     style: ElevatedButton.styleFrom(
                         backgroundColor: Theme.of(context).colorScheme.surface,
                         side: BorderSide(width: .5, color: Colors.grey)),
-                    onPressed: () {
-
-                      googleSignin();
+                    onPressed: () async {
+                      setState(() {
+                        isFetching = true;
+                      });
+                      try {
+                        await auth.googleSignin(context);
+                      } catch (e) {
+                        provider.showMessage(
+                          context: context,
+                          message: "An error occurred while trying to sign in",
+                          type: ToastificationType.error,
+                          icon: Icons.cancel,
+                        );
+                      } finally {
+                        setState(() {
+                          isFetching = false;
+                        });
+                      }
                     },
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -244,7 +268,8 @@ class _SignupState extends State<Signup> {
                         ),
                         Text(
                           "Google",
-                          style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+                          style: TextStyle(
+                              color: Theme.of(context).colorScheme.onSurface),
                         ),
                       ],
                     )),
@@ -255,13 +280,17 @@ class _SignupState extends State<Signup> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text("Already have an account?", style: TextStyle(fontSize: 16),),
+                  Text(
+                    "Already have an account?",
+                    style: TextStyle(fontSize: 16),
+                  ),
                   TextButton(
                       onPressed: () => Navigator.pushReplacement(context,
                           MaterialPageRoute(builder: (context) => Signin())),
                       child: Text(
                         "Sign in",
-                        style: TextStyle(color: Colors.pinkAccent, fontSize: 16),
+                        style:
+                            TextStyle(color: Colors.pinkAccent, fontSize: 16),
                       ))
                 ],
               ),
@@ -272,43 +301,4 @@ class _SignupState extends State<Signup> {
       ),
     );
   }
-  Future<void> googleSignin() async {
-    final authService = AuthenticationService();
-    final provider = AppProvider();
-    try {
-      final googleUser = await authService.signInWithGoogle();
-      if (googleUser == null) {
-        return;
-      } else {
-        if (await auth.checkEmailExists("${googleUser.email}") &&
-            auth.isverifiedUser) {
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(
-              builder: (context) => HomeScreen(title: "1625 Relief"),
-            ),
-          );
-        } else if (!await auth.checkEmailExists("${googleUser.email}")) {
-          await authService.saveGoogleUserToDatabase(googleUser);
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(
-              builder: (context) => HomeScreen(title: "1625 Relief"),
-            ),
-          );
-        }
-      }
-    } catch (e) {
-      provider.showMessage(
-          context: context,
-          message: "Google sign in failed",
-          type: ToastificationType.error,
-          icon: Icons.cancel);
-    } finally {
-      setState(() {
-        // isFetching = false;
-      });
-    }
-  }
-
 }

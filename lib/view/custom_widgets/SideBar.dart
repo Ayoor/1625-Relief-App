@@ -3,40 +3,38 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import 'package:relief_app/view/account.dart';
 import 'package:relief_app/view/settings.dart';
+import 'package:relief_app/viewmodel/authentication.dart';
 
 import '../../viewmodel/provider.dart';
 import '../signin.dart';
 
 class Sidebar extends StatefulWidget {
-   const Sidebar({super.key});
+  const Sidebar({super.key});
 
   @override
   State<Sidebar> createState() => _SidebarState();
 }
 
 class _SidebarState extends State<Sidebar> {
-  setUser() async{
+  setUser() async {
     final provider = Provider.of<AppProvider>(context, listen: false);
     final user = await provider.fetchUser(context);
-    if(user!= null){
-      if(mounted){
+    if (user != null) {
+      if (mounted) {
         setState(() {
           firstname = user.firstname;
           lastname = user.lastname;
-          if(user.target != null){
+          if (user.target != null) {
             targetText = user.target!;
-          }
-          else{
+          } else {
             targetText = "No target set";
           }
           email = user.email;
         });
       }
-
     }
-
-
   }
+
   @override
   void initState() {
     // TODO: implement initState
@@ -44,17 +42,17 @@ class _SidebarState extends State<Sidebar> {
     setUser();
   }
 
-  String firstname ="-";
+  String firstname = "-";
 
-  String lastname ="-";
+  String lastname = "-";
 
-  String targetText ="";
+  String targetText = "";
 
-  String email ="-";
+  String email = "-";
 
   @override
   Widget build(BuildContext context) {
-
+    final Authentication auth = Authentication();
     return Drawer(
       width: MediaQuery.of(context).size.width * 0.8,
       child: Column(
@@ -178,11 +176,11 @@ class _SidebarState extends State<Sidebar> {
                         child: Text('Cancel')),
                     TextButton(
                       onPressed: () async {
-                       await  AppProvider().signOutUser(context);
+                        await auth.signOutUser(context);
                         Navigator.pushAndRemoveUntil(
                           context,
                           MaterialPageRoute(builder: (context) => Signin()),
-                              (route) => false,
+                          (route) => false,
                         );
                         Fluttertoast.showToast(msg: "Signed out");
                       },

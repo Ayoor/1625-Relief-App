@@ -12,6 +12,7 @@ import 'package:tuple/tuple.dart';
 
 import '../model/shiftData.dart';
 import '../model/shifts.dart';
+import '../model/timesheetModel.dart';
 import '../utils/dateformat.dart';
 import '../utils/location.dart';
 
@@ -72,6 +73,16 @@ class AppProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void get clearSavedShifts => _clearSavedShifts();
+
+  //clear shifts from provider when user logs out to prevent data leak between accounts
+  void _clearSavedShifts() {
+    completedShifts.clear();
+    _scheduledShifts.clear();
+    _cancelledShifts.clear();
+  }
+
+  //update shift status in firebase and cancel notifications if shift is cancelled or completed
   Future<void> updateShiftStatus(int index, String key, BuildContext context,
       {String startDate = "",
       String updateShiftTo = "",
@@ -98,14 +109,14 @@ class AppProvider extends ChangeNotifier {
 
       final snapshot2 = await dbRef.child("NotificationIdPost").get();
       String? notificationIdPost = snapshot2.value?.toString();
-      print("Notification IDs: $notificationIdPre, $notificationIdPost" );
-
+      print("Notification IDs: $notificationIdPre, $notificationIdPost");
 
       switch (updateShiftTo) {
         case "Cancelled":
           await dbRef.update({"status": "Cancelled"});
           if (notificationIdPre != null) cancelNotification(notificationIdPre);
-          if (notificationIdPost != null) cancelNotification(notificationIdPost);
+          if (notificationIdPost != null)
+            cancelNotification(notificationIdPost);
           if (context.mounted) {
             showMessage(
               context: context,
@@ -122,7 +133,8 @@ class AppProvider extends ChangeNotifier {
           DateTime shiftStart = DateTime.parse(startDate);
           DateTime now = DateTime.now();
           DateTime today = DateTime(now.year, now.month, now.day);
-          DateTime shiftDate = DateTime(shiftStart.year, shiftStart.month, shiftStart.day);
+          DateTime shiftDate =
+              DateTime(shiftStart.year, shiftStart.month, shiftStart.day);
 
           if (shiftDate.isAfter(today)) {
             showMessage(
@@ -205,6 +217,8 @@ class AppProvider extends ChangeNotifier {
     }
   }
 
+  // }
+
   // Future<void> getFCMToken() async {
   //   final email =
   //       await userEmail(); // Assuming you have a method to get the logged-in user's email
@@ -236,8 +250,6 @@ class AppProvider extends ChangeNotifier {
   //     // Update the FCM tokens list in the database
   //     await dbRef.set(tokens); // Store the updated list of tokens
   //   }
-  // }
-
   void showMessage(
       {required BuildContext context,
       required String message,
@@ -247,9 +259,7 @@ class AppProvider extends ChangeNotifier {
       context: context,
       description: Text(
         message,
-        style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold),
+        style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
       ),
       alignment: Alignment.topCenter,
       type: type,
@@ -265,6 +275,7 @@ class AppProvider extends ChangeNotifier {
     );
   }
 
+  //delete user account and all associated data from firebase
   Future<void> deleteUser(BuildContext context) async {
     String email = await userEmail();
 
@@ -272,20 +283,7 @@ class AppProvider extends ChangeNotifier {
     await userRef.remove();
   }
 
-  Future<void> signOutUser(BuildContext context) async {
-    _completedShifts.clear();
-    _scheduledShifts.clear();
-    _cancelledShifts.clear();
-    final AuthenticationService authService = AuthenticationService();
-
-    final googleEmail = await authService.getSession('googleEmail');
-    final email = await authService.getSession('email');
-    if (googleEmail != null || email != null) {
-      await authService.signOut();
-    }
-    await authService.clearSession();
-  }
-
+// function to add new shift
   void addShift(
       DateTime start, DateTime end, String location, BuildContext context) {
     fetchShifts(context);
@@ -313,7 +311,7 @@ class AppProvider extends ChangeNotifier {
         location: location,
         shiftType: getShiftTypeAndRate(start, location).item1,
         rate: getShiftTypeAndRate(start, location).item2,
-        durationText: duration(context, start, end),
+        durationText: shiftDuration(context, start, end),
         duration: getDuration(start, end),
         status: status,
         dateofAction: dateFormater(DateTime.now()),
@@ -328,6 +326,7 @@ class AppProvider extends ChangeNotifier {
     }
   }
 
+  //calculate shift duration in hours and round to 2 decimal places
   double getDuration(DateTime start, DateTime end) {
     // Calculate the duration in hours by dividing the total minutes by 60
     double duration = end.difference(start).inMinutes / 60.0;
@@ -754,7 +753,7 @@ class AppProvider extends ChangeNotifier {
         }
 
         // Format the startTime to a date string (e.g., "dd-MM-yyyy")
-        final String dateKey = DateFormat('dd-MM-yyyy').  format(shift.startTime);
+        final String dateKey = DateFormat('dd-MM-yyyy').format(shift.startTime);
         final DatabaseReference dbRef = FirebaseDatabase.instance
             .ref()
             .child("Users/$email/Shifts/$dateKey: ${shift.shiftType}");
@@ -762,21 +761,20 @@ class AppProvider extends ChangeNotifier {
         // Save each shift under the date key in "Shifts"
         await dbRef.set(shift.toJson());
         await scheduleNotification(
-           userId: userId,
-           templateId: templateId,
-           scheduledTime: shift.startTime.subtract(Duration(hours: preShiftNotificationDuration)),
-          notificationType: "Pre"
-         );
+            userId: userId,
+            templateId: templateId,
+            scheduledTime: shift.startTime
+                .subtract(Duration(hours: preShiftNotificationDuration)),
+            notificationType: "Pre");
 
-         await scheduleNotification(
-           userId: userId,
-           templateId: completedShiftsTemplateId,
-           scheduledTime: shift.endTime.add(Duration(minutes: 30)),
-           notificationType: "Post"
-         );
+        await scheduleNotification(
+            userId: userId,
+            templateId: completedShiftsTemplateId,
+            scheduledTime: shift.endTime.add(Duration(minutes: 30)),
+            notificationType: "Post");
 
-         dbRef.child("NotificationIdPre").set(_notificationID);
-         dbRef.child("NotificationIdPost").set(_shiftCompleteNotificationID);
+        dbRef.child("NotificationIdPre").set(_notificationID);
+        dbRef.child("NotificationIdPost").set(_shiftCompleteNotificationID);
       }
 
       shifts.clear();
@@ -846,7 +844,7 @@ class AppProvider extends ChangeNotifier {
     }
   }
 
-  duration(BuildContext context, DateTime start, DateTime end) {
+  dynamic shiftDuration(BuildContext context, DateTime start, DateTime end) {
     Duration duration = end.difference(start);
     if ((duration.inHours > 16)) {
       showMessage(
@@ -941,18 +939,20 @@ class AppProvider extends ChangeNotifier {
   bool _showTable = false;
 
   bool get showTable => _showTable;
+  List<TimeSheetModel> _timeSheetData = [];
 
+  // New Timesheet format in excel
   void generateTimeSheet(
-      DateTime start, DateTime end, String location, BuildContext context) {
-    _filteredShifts.clear();
-    _exportData.clear();
-    _totalHours = 0;
+      DateTime start, DateTime end, String name, BuildContext context) {
+    int payRate;
+    String ShiftRange, project = "", shiftType, shiftStart, shiftEnd;
+//check if user has completed shift within specified period
     if (_completedShifts.isNotEmpty) {
       _filteredShifts = _completedShifts
           .where((shift) =>
               shift.startTime.isAfter(start.subtract(Duration(days: 1))) &&
               shift.startTime.isBefore(end.add(Duration(days: 1))) &&
-              shift.location == location)
+              shift.location == project)
           .toList();
     } else {
       showMessage(
@@ -974,33 +974,67 @@ class AppProvider extends ChangeNotifier {
       notifyListeners();
       return;
     } else {
-      // _filteredShifts = _filteredShifts.reversed.toList(); unnecessary
-
-      for (Shifts completedShift in _filteredShifts) {
-        exportData.add([
-          ReadableDate(dateTime: completedShift.startTime).date(),
-          ReadableDate(dateTime: completedShift.startTime).time(),
-          "",
-          ReadableDate(dateTime: completedShift.endTime).time(),
-          completedShift.duration,
-        ]);
-        _totalHours += completedShift.duration;
-      }
-      if (_filteredShifts.length < 15) {
-        for (int i = 0; i < 15 - _filteredShifts.length; i++) {
-          exportData.add([
-            "\n",
-            "\n",
-            "\n",
-            "\n",
-            "\n",
-          ]);
-        }
-      }
+      for (Shifts completedShift in _filteredShifts) {}
     }
-    _showTable = true;
-    notifyListeners();
   }
+  // void generateTimeSheet(
+  //     DateTime start, DateTime end, String location, BuildContext context) {
+  //   _filteredShifts.clear();
+  //   _exportData.clear();
+  //   _totalHours = 0;
+  //   if (_completedShifts.isNotEmpty) {
+  //     _filteredShifts = _completedShifts
+  //         .where((shift) =>
+  //             shift.startTime.isAfter(start.subtract(Duration(days: 1))) &&
+  //             shift.startTime.isBefore(end.add(Duration(days: 1))) &&
+  //             shift.location == location)
+  //         .toList();
+  //   } else {
+  //     showMessage(
+  //         context: context,
+  //         message: "No shifts in timeframe",
+  //         type: ToastificationType.error,
+  //         icon: Icons.cancel_rounded);
+  //     _showTable = false;
+  //     notifyListeners();
+  //     return;
+  //   }
+  //   if (_filteredShifts.isEmpty) {
+  //     showMessage(
+  //         context: context,
+  //         message: "No shifts in timeframe",
+  //         type: ToastificationType.error,
+  //         icon: Icons.cancel_rounded);
+  //     _showTable = false;
+  //     notifyListeners();
+  //     return;
+  //   } else {
+  //
+  //     for (Shifts completedShift in _filteredShifts) {
+  //       exportData.add([
+  //         ReadableDate(dateTime: completedShift.startTime).date(),
+  //         ReadableDate(dateTime: completedShift.startTime).time(),
+  //         "",
+  //         ReadableDate(dateTime: completedShift.endTime).time(),
+  //         completedShift.duration,
+  //       ]);
+  //       _totalHours += completedShift.duration;
+  //     }
+  //     if (_filteredShifts.length < 15) {
+  //       for (int i = 0; i < 15 - _filteredShifts.length; i++) {
+  //         exportData.add([
+  //           "\n",
+  //           "\n",
+  //           "\n",
+  //           "\n",
+  //           "\n",
+  //         ]);
+  //       }
+  //     }
+  //   }
+  //   _showTable = true;
+  //   notifyListeners();
+  // }
 
   int get monthCompletedShifts => _monthCompletedShifts;
   int _monthCompletedShifts = 0;

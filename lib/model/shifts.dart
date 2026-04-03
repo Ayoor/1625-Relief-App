@@ -5,19 +5,19 @@ class Shifts {
   String shiftType;
   double rate;
   String durationText;
-  String status;
+  String? status = "Scheduled";
   String dateofAction;
   double duration;
-  Shifts({required this.startTime,
-    required this.endTime,
-    required this.location,
-    required this.shiftType,
-    required this.rate,
-    required this.status,
-    required this.durationText,
-    required this.dateofAction,
-    required this.duration
-  });
+  Shifts(
+      {required this.startTime,
+      required this.endTime,
+      required this.location,
+      required this.shiftType,
+      required this.rate,
+      this.status,
+      required this.durationText,
+      required this.dateofAction,
+      required this.duration});
 
   Map<String, dynamic> toJson() {
     return {

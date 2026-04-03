@@ -9,7 +9,7 @@ admin web dashboard
 
 
 ##issues
-
+Forgot Password does not recognise password
 
 ##later
 create new screen shots

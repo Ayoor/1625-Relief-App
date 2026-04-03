@@ -293,14 +293,17 @@ class _TimeSheetState extends State<TimeSheet> {
                           elevation: 0,
                         ),
                         onPressed: () {
-                          if (dateFormater(endTime) != "Choose" && startTime != null && endTime != null) {
+                          if (dateFormater(endTime) != "Choose" &&
+                              startTime != null &&
+                              endTime != null) {
                             locationShort = loc[selectedLocation] ?? "";
-                              provider.generateTimeSheet(startTime!, endTime!,
-                                  selectedLocation, context);
-                            } else {
-Fluttertoast.showToast(msg: "Enter shift start/end date.");
-                            }
-                          },
+                            // provider.generateTimeSheet(startTime!, endTime!,
+                            //     selectedLocation, context);
+                          } else {
+                            Fluttertoast.showToast(
+                                msg: "Enter shift start/end date.");
+                          }
+                        },
                         child: Text(
                           "Generate",
                           style: TextStyle(color: Colors.blue),
@@ -439,7 +442,10 @@ Fluttertoast.showToast(msg: "Enter shift start/end date.");
                               data: provider.exportData,
                               total: provider.totalHours)
                           .newCEHTimeSheet();
-                      SaveandOpenPDF().sendEmailWithAttachment(file, locationShort, "${dateFormater(startTime)} to ${dateFormater(endTime)}");
+                      SaveandOpenPDF().sendEmailWithAttachment(
+                          file,
+                          locationShort,
+                          "${dateFormater(startTime)} to ${dateFormater(endTime)}");
                       if (mounted) {
                         provider.showMessage(
                             context: context,

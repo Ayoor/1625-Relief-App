@@ -10,6 +10,7 @@ import 'package:provider/provider.dart';
 import 'package:relief_app/model/shifts.dart';
 import 'package:relief_app/view/custom_widgets/SideBar.dart';
 import 'package:relief_app/viewmodel/provider.dart';
+import 'package:relief_app/viewmodel/shiftsViewModel.dart';
 import 'package:toastification/toastification.dart';
 
 class NewShift extends StatefulWidget {
@@ -29,6 +30,7 @@ class _NewShiftState extends State<NewShift> {
   TextEditingController locationController = TextEditingController();
   late int hrs;
   late double rate;
+  final ShiftViewModel shiftViewModel = ShiftViewModel();
 
   String selectedLocation = "Charles England House";
   final List<String> locations = [
@@ -400,18 +402,21 @@ class _NewShiftState extends State<NewShift> {
                           return Padding(
                             padding: const EdgeInsets.all(8.0),
                             child: Container(
-                          decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.surface,
-                              borderRadius: BorderRadius.circular(8),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Theme.of(context).brightness == Brightness.dark
-                                      ? Colors.white10  // Softer white shadow in dark mode
-                                      : Colors.black12, // Standard black shadow in light mode
-                                  blurRadius: 10,
-                                  offset: Offset(0, 4),
-                                ),
-                              ]),
+                              decoration: BoxDecoration(
+                                  color: Theme.of(context).colorScheme.surface,
+                                  borderRadius: BorderRadius.circular(8),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Theme.of(context).brightness ==
+                                              Brightness.dark
+                                          ? Colors
+                                              .white10 // Softer white shadow in dark mode
+                                          : Colors
+                                              .black12, // Standard black shadow in light mode
+                                      blurRadius: 10,
+                                      offset: Offset(0, 4),
+                                    ),
+                                  ]),
                               child: ListTile(
                                 leading: Image.asset(
                                   "lib/assets/1625_logo.png",
@@ -431,7 +436,8 @@ class _NewShiftState extends State<NewShift> {
                                           color: Colors.red[300]),
                                       onPressed: () {
                                         setState(() {
-                                          provider.removeShift(index, context);
+                                          shiftViewModel.removeShift(
+                                              index, context);
                                         });
                                       },
                                     )

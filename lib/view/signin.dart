@@ -190,7 +190,7 @@ class _SigninState extends State<Signin> {
                           });
 
                           try {
-                            await signin(context, provider);
+                            await auth.signIn(context, provider);
                           } catch (e) {
                             provider.showMessage(
                               context: context,
@@ -254,7 +254,7 @@ class _SigninState extends State<Signin> {
                             isFetching = true;
                           });
                           try {
-                            await googleSignin();
+                            await auth.googleSignin(context);
                           } catch (e) {
                             provider.showMessage(
                               context: context,
@@ -340,98 +340,56 @@ class _SigninState extends State<Signin> {
     }
   }
 
-  Future<void> googleSignin() async {
-    final provider = AppProvider();
-    try {
-      final googleUser = await authService.signInWithGoogle();
-      if (googleUser == null) {
-        return;
-      } else {
-        if (await auth.checkEmailExists("${googleUser.email}") &&
-            auth.isverifiedUser) {
-          await authService.saveSession("googleEmail", "${googleUser.email}");
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(
-              builder: (context) => HomeScreen(title: "1625 Relief"),
-            ),
-          );
-          Fluttertoast.showToast(msg: "Welcome back!");
-        } else if (!await auth.checkEmailExists("${googleUser.email}")) {
-          await authService.saveGoogleUserToDatabase(googleUser);
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(
-              builder: (context) => HomeScreen(title: "1625 Relief"),
-            ),
-          );
-        }
-      }
-    } catch (e) {
-      provider.showMessage(
-          context: context,
-          message: "Google sign in failed",
-          type: ToastificationType.error,
-          icon: Icons.cancel);
-    } finally {
-      setState(() {
-        isFetching = false;
-      });
-    }
-  }
-
-  Future<void> signin(BuildContext context, AppProvider provider) async {
-    if (_formKey.currentState!.validate() &&
-        (emailError == (null) || emailError == "")) {
-      password = _passwordController.text;
-
-      email = _emailController.text.trim();
-
-      if (mounted) {
-        //sign in logic
-
-        bool isExistingEmail = await auth.checkEmailExists(email);
-
-        if (isExistingEmail) {
-          bool isValidCredentials =
-              await auth.isValidCredentials(email, password, context);
-
-          if (isValidCredentials) {
-            await authService.saveSession("email", email);
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(
-                builder: (context) => HomeScreen(title: "1625 Relief"),
-              ),
-            );
-            Fluttertoast.showToast(msg: "Welcome back!");
-          } else {
-            setState(() {
-              isFetching = false;
-            });
-
-            errorMsg = "Incorrect Password";
-
-            provider.showMessage(
-                context: context,
-                message: errorMsg,
-                type: ToastificationType.error,
-                icon: Icons.cancel);
-          }
-        } else {
-          setState(() {
-            isFetching = false;
-          });
-
-          errorMsg = "Sorry, this email has not been registered";
-
-          provider.showMessage(
-              context: context,
-              message: errorMsg,
-              type: ToastificationType.error,
-              icon: Icons.cancel);
-        }
-      }
-    }
-  }
+  // Future<void> signin(BuildContext context, AppProvider provider) async {
+  //   if (_formKey.currentState!.validate() &&
+  //       (emailError == (null) || emailError == "")) {
+  //     password = _passwordController.text;
+  //
+  //     email = _emailController.text.trim();
+  //
+  //     if (mounted) {
+  //       auth.signIn;
+  //       if (auth.isValidCredentials) {
+  //         Navigator.pushReplacement(
+  //           context,
+  //           MaterialPageRoute(
+  //             builder: (context) => HomeScreen(title: "1625 Relief"),
+  //           ),
+  //         );
+  //         Fluttertoast.showToast(msg: "Welcome back!");
+  //         try {
+  //           await authService.saveSession("email", email);
+  //         } catch (e) {
+  //           Fluttertoast.showToast(
+  //               msg: "An error occurred while trying to save session");
+  //           print(e);
+  //         }
+  //       } else {
+  //         setState(() {
+  //           isFetching = false;
+  //         });
+  //
+  //         errorMsg = "Incorrect Password";
+  //
+  //         provider.showMessage(
+  //             context: context,
+  //             message: errorMsg,
+  //             type: ToastificationType.error,
+  //             icon: Icons.cancel);
+  //       }
+  //     }
+  //   } else {
+  //     setState(() {
+  //       isFetching = false;
+  //     });
+  //
+  //     errorMsg = "Sorry, this email has not been registered";
+  //
+  //     provider.showMessage(
+  //         context: context,
+  //         message: errorMsg,
+  //         type: ToastificationType.error,
+  //         icon: Icons.cancel);
+  //   }
+  // }
 }
