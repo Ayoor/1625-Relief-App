@@ -244,4 +244,19 @@ class Authentication extends ChangeNotifier {
           icon: Icons.cancel);
     }
   }
+
+//retrieve user email
+  Future<String> userEmail() async {
+    final authService = AuthenticationService();
+    String userEmail = "";
+    final googleEmail = await authService.getSession('googleEmail');
+    final email = await authService.getSession('email');
+
+    if (googleEmail != null) {
+      userEmail = googleEmail.replaceAll(".", "dot");
+    } else if (email != null) {
+      userEmail = email.replaceAll(".", "dot");
+    }
+    return userEmail;
+  }
 }
