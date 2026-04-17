@@ -7,10 +7,11 @@ import 'package:relief_app/view/timesheet.dart';
 import 'package:relief_app/view/custom_widgets/SideBar.dart';
 import 'package:relief_app/view/custom_widgets/income_pie_chart.dart';
 import 'package:relief_app/view/custom_widgets/striped_table.dart';
+import 'package:relief_app/viewmodel/calculations.dart';
 import '../viewmodel/provider.dart';
 
 class Income extends StatefulWidget {
- PersistentTabController controller;
+  PersistentTabController controller;
 
   Income({super.key, required this.controller});
 
@@ -20,29 +21,27 @@ class Income extends StatefulWidget {
 
 class _IncomeState extends State<Income> with SingleTickerProviderStateMixin {
   late TabController _tabController;
+  Calculations calc = Calculations();
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
-
-
   }
 
   @override
-
   Widget build(BuildContext context) {
     return Consumer<AppProvider>(
       builder: (context, provider, child) => Scaffold(
-               appBar: AppBar(
-                   backgroundColor: Theme.of(context).brightness == Brightness.dark
-                       ? Colors.white10 // Softer white shadow in dark mode
-                       : Colour("#00334F"),
+        appBar: AppBar(
+          backgroundColor: Theme.of(context).brightness == Brightness.dark
+              ? Colors.white10 // Softer white shadow in dark mode
+              : Colour("#00334F"),
           // backgroundColor: Colour("#00334F"),
 
           title: TabBar(
             indicatorColor: Colors.orange,
             controller: _tabController,
-            tabs:  [
+            tabs: [
               Tab(child: Text("Income", style: TextStyle(color: Colors.white))),
               Tab(
                   child:
@@ -63,7 +62,7 @@ class _IncomeState extends State<Income> with SingleTickerProviderStateMixin {
                 backgroundColor: Theme.of(context).colorScheme.surface,
                 color: Colors.blue,
                 onRefresh: () async {
-                  provider.getIncomeSummary(context);
+                  calc.getIncomeSummary(context);
                 },
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
@@ -73,7 +72,7 @@ class _IncomeState extends State<Income> with SingleTickerProviderStateMixin {
                     children: [
                       const SizedBox(height: 10),
                       Text(
-                        "Income from ${provider.getDateRange()}",
+                        "Income from ${calc.getDateRange()}",
                         style: TextStyle(
                           color: Colors.blue,
                           fontSize: 14,
@@ -94,13 +93,18 @@ class _IncomeState extends State<Income> with SingleTickerProviderStateMixin {
                       Text(
                         "Income Breakdown",
                         style: TextStyle(
-                        color: Colors.blueGrey,
+                          color: Colors.blueGrey,
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       StripedTable(),
-                      Text("Your total expected income based on allocated shifts from ${provider.getDateRange()} is ${provider.allocatedIncomeText}" ,style: TextStyle(fontWeight: FontWeight.bold, color: Colors.grey), textAlign: TextAlign.center,)
+                      Text(
+                        "Your total expected income based on allocated shifts from ${calc.getDateRange()} is ${provider.allocatedIncomeText}",
+                        style: TextStyle(
+                            fontWeight: FontWeight.bold, color: Colors.grey),
+                        textAlign: TextAlign.center,
+                      )
                     ],
                   ),
                 ),
@@ -115,7 +119,6 @@ class _IncomeState extends State<Income> with SingleTickerProviderStateMixin {
       ),
     );
   }
-
 
   @override
   void dispose() {

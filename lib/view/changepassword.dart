@@ -2,6 +2,7 @@ import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
+import 'package:relief_app/viewmodel/systemViewModel.dart';
 import 'package:toastification/toastification.dart';
 
 import '../utils/passwordhash.dart';
@@ -63,7 +64,7 @@ class _ChangePasswordState extends State<ChangePassword> {
                 validator: passwordValidator,
                 autofocus: true,
                 focusNode: focusNode1,
-                textInputAction:TextInputAction.next,
+                textInputAction: TextInputAction.next,
                 controller: _currentPasswordController,
                 decoration: InputDecoration(
                   labelText: "Current Password",
@@ -75,7 +76,6 @@ class _ChangePasswordState extends State<ChangePassword> {
               TextFormField(
                 validator: passwordValidator,
                 autofocus: true,
-
                 focusNode: focusNode2,
                 controller: _newPasswordController,
                 decoration: InputDecoration(
@@ -97,30 +97,34 @@ class _ChangePasswordState extends State<ChangePassword> {
                       backgroundColor: Theme.of(context).colorScheme.surface,
                       elevation: 3,
                     ),
-                      onPressed: isLoading? null: () {
-                        if (_formKey.currentState!.validate()) {
-                          changePassword(
-                            _currentPasswordController.text.trim(),
-                            _newPasswordController.text.trim(),
-                            context,
-                          );
-                        }
-
-                    },
+                    onPressed: isLoading
+                        ? null
+                        : () {
+                            if (_formKey.currentState!.validate()) {
+                              changePassword(
+                                _currentPasswordController.text.trim(),
+                                _newPasswordController.text.trim(),
+                                context,
+                              );
+                            }
+                          },
                     child: Padding(
                       padding: const EdgeInsets.all(15.0),
-                      child: isLoading? SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(
-                          color: Theme.of(context).colorScheme.onSurface,
-                  strokeWidth: 2,
-                        ),
-                      ): Text(
-                        "Change Password",
-                        style: TextStyle(
-                            color: Theme.of(context).colorScheme.onSurface),
-                      ),
+                      child: isLoading
+                          ? SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(
+                                color: Theme.of(context).colorScheme.onSurface,
+                                strokeWidth: 2,
+                              ),
+                            )
+                          : Text(
+                              "Change Password",
+                              style: TextStyle(
+                                  color:
+                                      Theme.of(context).colorScheme.onSurface),
+                            ),
                     ),
                   ),
                 ),
@@ -134,13 +138,16 @@ class _ChangePasswordState extends State<ChangePassword> {
     );
   }
 
-  Future<void> changePassword(String oldPassword, String newPassword, BuildContext context) async {
+  final auth = Authentication();
+  final systemViewModel = SystemViewModel();
+  Future<void> changePassword(
+      String oldPassword, String newPassword, BuildContext context) async {
     setState(() {
       isLoading = true;
     });
-    var email = await AppProvider().userEmail();
+    var email = await auth.userEmail;
     final DatabaseReference dbRef =
-    FirebaseDatabase.instance.ref().child("Users/$email/");
+        FirebaseDatabase.instance.ref().child("Users/$email/");
     final DataSnapshot snapshot = await dbRef.get();
     try {
       if (snapshot.exists) {
@@ -151,7 +158,7 @@ class _ChangePasswordState extends State<ChangePassword> {
         if (dbPassword == oldPassword) {
           newPassword = PasswordHash(password: newPassword).encryptWithArgon2();
           await dbRef.child("Password").set(newPassword);
-          AppProvider().showMessage(
+          systemViewModel.showMessage(
               context: context,
               message: "New Password set",
               type: ToastificationType.success,
@@ -160,9 +167,8 @@ class _ChangePasswordState extends State<ChangePassword> {
             isLoading = false;
           });
           Navigator.pop(context);
-        }
-        else{
-          AppProvider().showMessage(
+        } else {
+          systemViewModel.showMessage(
               context: context,
               message: "Your current password is incorrect",
               type: ToastificationType.error,
@@ -178,9 +184,7 @@ class _ChangePasswordState extends State<ChangePassword> {
     }
   }
 
-
   String? passwordValidator(String? value) {
-
     if (value == null || value.isEmpty) {
       return 'Password cannot be empty';
     } else if (value.length < 6) {
@@ -188,5 +192,4 @@ class _ChangePasswordState extends State<ChangePassword> {
     }
     return null;
   }
-
 }

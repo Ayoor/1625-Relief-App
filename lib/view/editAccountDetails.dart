@@ -7,12 +7,17 @@ import 'package:toastification/toastification.dart';
 
 import '../viewmodel/authentication.dart';
 import '../viewmodel/provider.dart';
+import '../viewmodel/systemViewModel.dart';
 import 'account.dart';
 
 class EditAccount extends StatefulWidget {
   String detail;
   String? value;
-  EditAccount({super.key, required this.value, required this.detail, });
+  EditAccount({
+    super.key,
+    required this.value,
+    required this.detail,
+  });
 
   @override
   State<EditAccount> createState() => _EditAccountState();
@@ -41,7 +46,6 @@ class _EditAccountState extends State<EditAccount> {
         targetText = "Your current target is ${widget.value}";
       }
     });
-
     return Scaffold(
       appBar: AppBar(
         title: Center(
@@ -167,9 +171,9 @@ class _EditAccountState extends State<EditAccount> {
                     return;
                   });
                 }
-                double value =0;
-                if(targetController.text.isNotEmpty) {
-                  value= double.parse(targetController.text);
+                double value = 0;
+                if (targetController.text.isNotEmpty) {
+                  value = double.parse(targetController.text);
                 }
                 if (value < 50) {
                   setState(() {
@@ -194,8 +198,7 @@ class _EditAccountState extends State<EditAccount> {
                     )
                   : Text(
                       "Set Monthly Target",
-                      style: TextStyle(
-                          color: Colors.white),
+                      style: TextStyle(color: Colors.white),
                     ),
             ),
           ),
@@ -264,11 +267,10 @@ class _EditAccountState extends State<EditAccount> {
                       color: Theme.of(context).colorScheme.onSurface,
                       strokeWidth: 2,
                     )
-                  : Text(
-                      "Update",
+                  : Text("Update",
                       style: TextStyle(
-                          color: Colors.white,)
-                    ),
+                        color: Colors.white,
+                      )),
             ),
           ),
         )
@@ -387,8 +389,11 @@ class _EditAccountState extends State<EditAccount> {
 var formatter =
     NumberFormat.currency(locale: "en_UK", decimalDigits: 2, symbol: "£");
 
+final Authentication auth = Authentication();
+final systemViewModel = SystemViewModel();
+
 Future<void> setMonthlyTarget(String target, BuildContext context) async {
-  var email = await AppProvider().userEmail();
+  var email = await auth.userEmail;
 
   final DatabaseReference dbRef =
       FirebaseDatabase.instance.ref().child("Users/$email/");
@@ -397,7 +402,7 @@ Future<void> setMonthlyTarget(String target, BuildContext context) async {
     if (snapshot.exists) {
       await dbRef.child("Target").set(target);
     }
-    AppProvider().showMessage(
+    systemViewModel.showMessage(
         context: context,
         message: "Your target has now been set to $target",
         type: ToastificationType.success,
@@ -409,7 +414,7 @@ Future<void> setMonthlyTarget(String target, BuildContext context) async {
 
 Future<void> changeUserName(
     String name, String detail, BuildContext context) async {
-  var email = await AppProvider().userEmail();
+  var email = await auth.userEmail;
 
   final DatabaseReference dbRef =
       FirebaseDatabase.instance.ref().child("Users/$email/");
@@ -424,7 +429,7 @@ Future<void> changeUserName(
         return;
       }
     } else {
-      AppProvider().showMessage(
+      systemViewModel.showMessage(
           context: context,
           message: "Invalid email",
           type: ToastificationType.error,
@@ -432,7 +437,7 @@ Future<void> changeUserName(
       return;
     }
 
-    AppProvider().showMessage(
+    systemViewModel.showMessage(
         context: context,
         message: "Your $detail has now been updated",
         type: ToastificationType.success,

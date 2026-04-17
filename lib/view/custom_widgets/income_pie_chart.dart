@@ -5,12 +5,18 @@ import 'package:pie_chart/pie_chart.dart';
 import 'package:provider/provider.dart';
 import 'package:relief_app/model/userData.dart';
 import 'package:relief_app/services/firebase_auth.dart';
+import 'package:relief_app/viewmodel/userViewModel.dart';
 import 'package:toastification/toastification.dart';
 
 import '../../viewmodel/provider.dart';
 
 class IncomePieChart extends StatefulWidget {
-  IncomePieChart({super.key,required this.CEH, required this.SGH, required this.woodleaze,required this.total});
+  IncomePieChart(
+      {super.key,
+      required this.CEH,
+      required this.SGH,
+      required this.woodleaze,
+      required this.total});
   double CEH;
   double SGH;
   double woodleaze;
@@ -20,45 +26,45 @@ class IncomePieChart extends StatefulWidget {
   State<IncomePieChart> createState() => _IncomePieChartState();
 }
 
-
 class _IncomePieChartState extends State<IncomePieChart> {
   String centerText = "";
   double userTarget = 1;
 
   Future<void> getCenterText() async {
+    final provider = Provider.of<UserViewModel>(context, listen: false);
+    ReliefUser? user = await provider.fetchUser(context);
 
-    final provider = Provider.of<AppProvider>(context, listen: false);
-  ReliefUser?  user = await provider.fetchUser(context);
-
-    var formatter = NumberFormat.currency(
-        locale: "en_UK", decimalDigits: 2, symbol: "£");
-if(mounted){ //avoid memory leak
-  if (user!.target == null || user.target == 0) {
-    setState(() {
-      centerText = "No target set";
-    });
-  }
-  else {
-
-    setState(() {
-      centerText = "Total ${formatter.format(widget.total)} of ${user.target}";
-      user.target= user.target?.replaceAll("£", "");
-      user.target= user.target?.replaceAll(",", "");
-      userTarget = double.parse(user.target!) ;
-    });
-  }
-}
-
+    var formatter =
+        NumberFormat.currency(locale: "en_UK", decimalDigits: 2, symbol: "£");
+    if (mounted) {
+      //avoid memory leak
+      if (user!.target == null || user.target == 0) {
+        setState(() {
+          centerText = "No target set";
+        });
+      } else {
+        setState(() {
+          centerText =
+              "Total ${formatter.format(widget.total)} of ${user.target}";
+          user.target = user.target?.replaceAll("£", "");
+          user.target = user.target?.replaceAll(",", "");
+          userTarget = double.parse(user.target!);
+        });
+      }
     }
-
+  }
 
   @override
   Widget build(BuildContext context) {
-    Map<String, double> dataMap = {"CEH": widget.CEH, "SGH": widget.SGH, "Woodleaze":widget.woodleaze};
-getCenterText();
+    Map<String, double> dataMap = {
+      "CEH": widget.CEH,
+      "SGH": widget.SGH,
+      "Woodleaze": widget.woodleaze
+    };
+    getCenterText();
     return PieChart(
-
-      centerTextStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+      centerTextStyle:
+          TextStyle(color: Theme.of(context).colorScheme.onSurface),
       dataMap: dataMap,
       animationDuration: Duration(milliseconds: 4000),
       chartLegendSpacing: 32,
@@ -78,13 +84,16 @@ getCenterText();
         legendPosition: LegendPosition.left,
         showLegends: true,
         legendShape: BoxShape.circle,
-        legendTextStyle: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurface
-        ),
+        legendTextStyle: TextStyle(
+            fontSize: 11, color: Theme.of(context).colorScheme.onSurface),
       ),
       chartValuesOptions: ChartValuesOptions(
-
         showChartValueBackground: false,
-        showChartValues: true,chartValueStyle: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.bold),
+        showChartValues: true,
+        chartValueStyle: TextStyle(
+            fontSize: 11,
+            color: Theme.of(context).colorScheme.onSurface,
+            fontWeight: FontWeight.bold),
         showChartValuesInPercentage: false,
         showChartValuesOutside: true,
         decimalPlaces: 2,
@@ -96,22 +105,19 @@ getCenterText();
 
   Widget centerWidget() {
     double total = widget.total;
-    double value = total/userTarget;
+    double value = total / userTarget;
     Color indicatorColor = Colors.pinkAccent.shade700;
     setState(() {
-      if(total < (userTarget*0.5)){
-        indicatorColor= Colors.pinkAccent.shade700;
-      }
-      else if(total < userTarget){
-        indicatorColor= Colors.orangeAccent;
-      }
-      else {
+      if (total < (userTarget * 0.5)) {
+        indicatorColor = Colors.pinkAccent.shade700;
+      } else if (total < userTarget) {
+        indicatorColor = Colors.orangeAccent;
+      } else {
         indicatorColor = Colors.green;
       }
     });
 
-    return
-    Column(
+    return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(centerText),
@@ -124,7 +130,6 @@ getCenterText();
             minHeight: 4,
           ),
         )
-
       ],
     );
   }

@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:pdf/widgets.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:relief_app/utils/timesheet_html.dart';
+import 'package:relief_app/view/editAccountDetails.dart';
 import 'package:relief_app/viewmodel/provider.dart';
 
 class SaveandOpenPDF {
@@ -13,7 +14,8 @@ class SaveandOpenPDF {
     Directory? targetDirectory;
 
     if (Platform.isAndroid) {
-      PermissionStatus status = await Permission.manageExternalStorage.request();
+      PermissionStatus status =
+          await Permission.manageExternalStorage.request();
 
       while (status.isDenied) {
         // Keep requesting permission
@@ -25,7 +27,8 @@ class SaveandOpenPDF {
       } else if (status.isPermanentlyDenied) {
         // Open settings if permission is permanently denied
         openAppSettings();
-        throw Exception("Storage permission permanently denied. Please enable it in settings.");
+        throw Exception(
+            "Storage permission permanently denied. Please enable it in settings.");
       } else {
         throw Exception("Storage permission not granted.");
       }
@@ -52,11 +55,13 @@ class SaveandOpenPDF {
     await OpenFile.open(file.path);
   }
 
-  Future<void> sendEmailWithAttachment(File attachment, String location, String timeFrame) async {
+  Future<void> sendEmailWithAttachment(
+      File attachment, String location, String timeFrame) async {
     String username = 'gbengajohn4god@gmail.com';
-    String password = 'kdpe awvy jzaf sexs'; // Use an App Password instead of raw password
+    String password =
+        'kdpe awvy jzaf sexs'; // Use an App Password instead of raw password
 
-    String userEmail = await AppProvider().userEmail();
+    String userEmail = await auth.userEmail;
     userEmail = userEmail.replaceAll("dot", ".");
 
     final smtpServer = gmail(username, password);

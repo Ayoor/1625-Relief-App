@@ -7,6 +7,7 @@ import 'package:relief_app/viewmodel/provider.dart';
 import 'package:toastification/toastification.dart';
 
 import '../services/firebase_auth.dart';
+import '../viewmodel/systemViewModel.dart';
 
 class OtpVerificationScreen extends StatefulWidget {
   final String email;
@@ -28,7 +29,8 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
   String otpTimerelay = ""; // 10 minutes in seconds;
   String error = ""; // 10 minutes in seconds;
   bool isActive = false;
-  Authentication auth = Authentication();
+  final Authentication auth = Authentication();
+  final systemViewModel = SystemViewModel();
 
   @override
   void initState() {
@@ -38,7 +40,6 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
       _focusNode.requestFocus();
     });
     // Start the timer when the screen loads
-
   }
 
   void _startCountdownTimer() {
@@ -54,8 +55,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
           int minutes = totalSeconds ~/ 60;
           int seconds = totalSeconds % 60;
           countdown =
-          '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(
-              2, '0')}';
+              '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
           otpTimerelay = "Resend OTP in $countdown";
 
           totalSeconds--; // Decrement the time
@@ -157,19 +157,20 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
               ),
               const SizedBox(height: 16),
               TextButton(
-                onPressed: isActive ? () {
-                  setState(() {
-                    totalSeconds = 300;
-                    _startCountdownTimer();
-                    error = "";
-                  });
-                  auth.sendOTP(widget.email);
-                } : null,
+                onPressed: isActive
+                    ? () {
+                        setState(() {
+                          totalSeconds = 300;
+                          _startCountdownTimer();
+                          error = "";
+                        });
+                        auth.sendOTP(widget.email);
+                      }
+                    : null,
                 child: Text(
                   'RESEND OTP',
-                  style: TextStyle(
-                      color: isActive ? Colors.black : Colors.grey
-                  ),
+                  style:
+                      TextStyle(color: isActive ? Colors.black : Colors.grey),
                 ),
               ),
               Text(
@@ -189,16 +190,18 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                   bool validOTP = auth.isvalidOTP(userotp);
 
                   if (validOTP) {
-
                     final userEmail = widget.email.replaceAll('.', 'dot');
-                    final dbRef = FirebaseDatabase.instance.ref().child("Users/$userEmail");
+                    final dbRef = FirebaseDatabase.instance
+                        .ref()
+                        .child("Users/$userEmail");
 
                     try {
                       final DataSnapshot snapshot = await dbRef.get();
 
                       if (snapshot.exists) {
                         dbRef.update({"Account Status": "Verified"});
-                        final AuthenticationService authService = AuthenticationService();
+                        final AuthenticationService authService =
+                            AuthenticationService();
                         await authService.saveSession("email", widget.email);
                         Navigator.of(context).pushReplacement(
                           MaterialPageRoute(
@@ -207,19 +210,17 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                         );
                       }
                     } catch (e) {
-                      AppProvider().showMessage(context: context,
+                      systemViewModel.showMessage(
+                          context: context,
                           message: "An error occurred please try again later",
                           type: ToastificationType.error,
                           icon: Icons.cancel);
                     }
                     // Navigate to next screen
-
-                  }
-                  else {
+                  } else {
                     setState(() {
-
-                      for(TextEditingController fields in otpFields) {
-                        fields.text ="";
+                      for (TextEditingController fields in otpFields) {
+                        fields.text = "";
                       }
                       error = "Invalid OTP";
                       _focusNode.requestFocus();
@@ -229,12 +230,12 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.blueAccent,
                   padding:
-                  const EdgeInsets.symmetric(vertical: 16, horizontal: 32),
+                      const EdgeInsets.symmetric(vertical: 16, horizontal: 32),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),
                 ),
-                child:  Text(
+                child: Text(
                   'VERIFY & PROCEED',
                   style: TextStyle(
                     color: Colors.white,

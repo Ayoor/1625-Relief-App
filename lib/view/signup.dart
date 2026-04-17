@@ -5,6 +5,7 @@ import 'package:relief_app/utils/passwordhash.dart';
 import 'package:relief_app/view/otpverificationscreen.dart';
 import 'package:relief_app/view/signin.dart';
 import 'package:relief_app/viewmodel/authentication.dart';
+import 'package:relief_app/viewmodel/systemViewModel.dart';
 import 'package:toastification/toastification.dart';
 
 import '../viewmodel/provider.dart';
@@ -55,7 +56,9 @@ class _SignupState extends State<Signup> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<AppProvider>(context, listen: false);
+    // final provider = Provider.of<AppProvider>(context, listen: false);
+    final systemViewModel = SystemViewModel();
+    // final provider = Provider.of<AppProvider>(context, listen: false);
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       body: SingleChildScrollView(
@@ -244,7 +247,7 @@ class _SignupState extends State<Signup> {
                       try {
                         await auth.googleSignin(context);
                       } catch (e) {
-                        provider.showMessage(
+                        systemViewModel.showMessage(
                           context: context,
                           message: "An error occurred while trying to sign in",
                           type: ToastificationType.error,

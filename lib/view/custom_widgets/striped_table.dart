@@ -2,6 +2,7 @@ import 'package:colour/colour.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:relief_app/viewmodel/calculations.dart';
 import 'package:relief_app/viewmodel/provider.dart';
 
 class StripedTable extends StatefulWidget {
@@ -14,7 +15,8 @@ class StripedTable extends StatefulWidget {
 class _StripedTableState extends State<StripedTable> {
   @override
   void initState() {
-    Provider.of<AppProvider>(context, listen: false).getIncomeSummary(context);
+    // Provider.of<AppProvider>(context, listen: false).getIncomeSummary(context);
+    Calculations().getIncomeSummary(context);
     // TODO: implement initState
     super.initState();
   }
@@ -43,12 +45,13 @@ class _StripedTableState extends State<StripedTable> {
                   // Table Header
                   TableRow(
                     decoration: BoxDecoration(
-              color: Theme.of(context).brightness == Brightness.dark
-                  ? Colors.blueGrey // Softer white shadow in dark mode
-                  : Colour("#00334F")
-                      // color: Colors.blue.shade100, // Header row background color
-                      // color: Colour("#00334F"), // Header row background color
-                    ),
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? Colors
+                                .blueGrey // Softer white shadow in dark mode
+                            : Colour("#00334F")
+                        // color: Colors.blue.shade100, // Header row background color
+                        // color: Colour("#00334F"), // Header row background color
+                        ),
                     children: [
                       Padding(
                         padding: const EdgeInsets.all(8.0),

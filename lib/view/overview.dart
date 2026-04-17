@@ -6,6 +6,9 @@ import 'package:relief_app/model/userData.dart';
 import 'package:relief_app/view/custom_widgets/SideBar.dart';
 import 'package:relief_app/view/custom_widgets/animatedBarGrapgh.dart';
 import 'package:relief_app/viewmodel/provider.dart';
+import 'package:relief_app/viewmodel/userViewModel.dart';
+
+import '../viewmodel/calculations.dart';
 
 class Overview extends StatefulWidget {
   const Overview({super.key});
@@ -16,6 +19,7 @@ class Overview extends StatefulWidget {
 
 class _OverviewState extends State<Overview> {
   int remainingShiftToTarget = 0;
+  Calculations calc = Calculations();
 
   @override
   void initState() {
@@ -24,17 +28,17 @@ class _OverviewState extends State<Overview> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final provider = Provider.of<AppProvider>(context, listen: false);
       await shiftsToTarget(provider);
-      provider.getDateRange();
-      provider.getIncomeSummary(context);
+      calc.getDateRange();
+      calc.getIncomeSummary(context);
     });
   }
 
   var formatter =
       NumberFormat.currency(locale: "en_UK", decimalDigits: 2, symbol: "£");
   final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
-
+  final UserViewModel userViewModel = UserViewModel();
   Future<void> shiftsToTarget(AppProvider provider) async {
-    ReliefUser? user = await provider.fetchUser(context);
+    ReliefUser? user = await userViewModel.fetchUser(context);
     String userTargetString = "";
     double target = 0;
     if (user != null) {
@@ -46,18 +50,14 @@ class _OverviewState extends State<Overview> {
           provider.SGHShiftIncome +
           provider.woodleazeShiftIncome);
       double difference = target - currentIncome;
-    if (difference <= 0) {
+      if (difference <= 0) {
         setState(() {
           remainingShiftToTarget = 0;
         });
       } else {
         setState(() {
-
           // added one for contingency
-          remainingShiftToTarget =
-              (difference/98.4 + 1)
-                  .round()
-                  .toInt();
+          remainingShiftToTarget = (difference / 98.4 + 1).round().toInt();
         });
       }
     } else {
@@ -140,9 +140,8 @@ class _OverviewState extends State<Overview> {
           onRefresh: () async {
             final provider = Provider.of<AppProvider>(context, listen: false);
             await shiftsToTarget(provider);
-            provider.getDateRange();
-            provider.getIncomeSummary(context);
-
+            calc.getDateRange();
+            calc.getIncomeSummary(context);
           },
           child: SingleChildScrollView(
             physics: AlwaysScrollableScrollPhysics(),
@@ -161,12 +160,12 @@ class _OverviewState extends State<Overview> {
                   const SizedBox(height: 10),
                   Center(
                       child: Text(
-                        "Completed shifts by month",
-                        style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 18,
-                            color: Colors.pinkAccent.shade700),
-                      )),
+                    "Completed shifts by month",
+                    style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                        color: Colors.pinkAccent.shade700),
+                  )),
                   const SizedBox(height: 30),
                   SizedBox(
                       height: MediaQuery.of(context).size.height / 3,
@@ -178,20 +177,18 @@ class _OverviewState extends State<Overview> {
                   SizedBox(
                     height: 10,
                   ),
-
                   Divider(color: Colors.grey.shade500),
                   SizedBox(
                     height: 10,
                   ),
                   Center(
                     child: Text(
-                      "Shift metrics from ${provider.getDateRange()}",
+                      "Shift metrics from ${calc.getDateRange()}",
                       style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 18,
                           color: Colors.pinkAccent.shade700),
                     ),
-
                   ),
                   SizedBox(
                     height: 10,
@@ -204,7 +201,6 @@ class _OverviewState extends State<Overview> {
                             ? Theme.of(context).colorScheme.surface
                             : Colour("#f2f5fa"),
                       ),
-
                       child: Container(
                         color: Theme.of(context).brightness == Brightness.dark
                             ? Theme.of(context)
@@ -220,7 +216,6 @@ class _OverviewState extends State<Overview> {
                       ),
                     ),
                   SizedBox(height: 70),
-
                 ],
               ),
             ),

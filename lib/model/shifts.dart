@@ -8,6 +8,7 @@ class Shifts {
   String? status = "Scheduled";
   String dateofAction;
   double duration;
+
   Shifts(
       {required this.startTime,
       required this.endTime,

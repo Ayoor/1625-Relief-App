@@ -6,6 +6,8 @@ import 'package:relief_app/model/userData.dart';
 import 'package:relief_app/view/all_shifts.dart';
 import 'package:relief_app/view/custom_widgets/SideBar.dart';
 import 'package:relief_app/view/custom_widgets/internetstatuswrapper.dart';
+import 'package:relief_app/viewmodel/calculations.dart';
+import 'package:relief_app/viewmodel/userViewModel.dart';
 import '../viewmodel/provider.dart';
 import 'custom_widgets/customNav.dart';
 import 'income.dart';
@@ -31,13 +33,11 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final prov = Provider.of<AppProvider>(context, listen: false);
-      prov.getIncomeSummary(context);
+      final prov = Provider.of<UserViewModel>(context, listen: false);
+      final prov2 = Provider.of<Calculations>(context, listen: false);
+      prov2.getIncomeSummary(context);
       prov.fetchUser(context);
-      prov.scheduleMonthlyTimeSheetNotification();
-
-
-
+      // prov.scheduleMonthlyTimeSheetNotification();
     });
   }
 
@@ -72,8 +72,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
         ),
-        drawer: Sidebar(
-                ), // Shared drawer across tabs
+        drawer: Sidebar(), // Shared drawer across tabs
         body: PersistentTabView(
           backgroundColor: Theme.of(context).brightness == Brightness.dark
               ? Colors.white10 // Softer white shadow in dark mode

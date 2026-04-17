@@ -7,6 +7,7 @@ import 'package:mailer/smtp_server/gmail.dart';
 import 'package:relief_app/utils/otp_html.dart';
 import 'package:relief_app/utils/passwordhash.dart';
 import 'package:relief_app/viewmodel/provider.dart';
+import 'package:relief_app/viewmodel/systemViewModel.dart';
 import 'package:toastification/toastification.dart';
 
 import '../services/firebase_auth.dart';
@@ -27,6 +28,21 @@ class Authentication extends ChangeNotifier {
   bool _isValidCredentials = false;
 
   bool get isValidCredentials => _isValidCredentials;
+  Future<String> get userEmail => loadUserEmail();
+
+  //retrieve user email
+  Future<String> loadUserEmail() async {
+    final googleEmail = await authService.getSession('googleEmail');
+    final email = await authService.getSession('email');
+    String uEmail = "";
+    if (googleEmail != null) {
+      uEmail = googleEmail.replaceAll(".", "dot");
+    } else if (email != null) {
+      uEmail = email.replaceAll(".", "dot");
+    }
+    notifyListeners();
+    return uEmail;
+  }
 
   //verify if email exists
   Future<bool> checkEmailExists(String email) async {
@@ -49,10 +65,10 @@ class Authentication extends ChangeNotifier {
       } else {
         isEmailVerification = false;
       }
+      notifyListeners();
 
       return users["Email"] == email;
     }
-    notifyListeners();
     return false;
   }
 
@@ -141,7 +157,7 @@ class Authentication extends ChangeNotifier {
         }
       }
     } catch (e) {
-      AppProvider().showMessage(
+      systemViewModel.showMessage(
           context: context,
           message: "An error occurred please try again later",
           type: ToastificationType.error,
@@ -160,30 +176,15 @@ class Authentication extends ChangeNotifier {
     genOTP = digits.take(5).join();
   }
 
-  String _userEmail = "";
   final authService = AuthenticationService();
-  final provider = AppProvider();
-
-//retrieve user email
-  Future<String> loadUserEmail() async {
-    final googleEmail = await authService.getSession('googleEmail');
-    final email = await authService.getSession('email');
-
-    if (googleEmail != null) {
-      _userEmail = googleEmail.replaceAll(".", "dot");
-    } else if (email != null) {
-      _userEmail = email.replaceAll(".", "dot");
-    }
-    return _userEmail;
-  }
-
-  String get userEmail => _userEmail;
+  // final provider = AppProvider();
+  final systemViewModel = SystemViewModel();
 
   bool get isverifiedUser => _isVerifiedUser;
 
 //sign users out
   Future<void> signOutUser(BuildContext context) async {
-    provider.clearSavedShifts;
+    // provider.clearSavedShifts;
     final AuthenticationService authService = AuthenticationService();
 
     final googleEmail = await authService.getSession('googleEmail');
@@ -198,11 +199,11 @@ class Authentication extends ChangeNotifier {
   Future<void> _signIn(
       BuildContext context, AppProvider provider, password) async {
     //sign in logic
-    bool isExistingEmail = await checkEmailExists(_userEmail);
+    bool isExistingEmail = await checkEmailExists(await userEmail);
 
     if (isExistingEmail) {
       _isValidCredentials =
-          await areCredentialsValid(_userEmail, password, context);
+          await areCredentialsValid(await userEmail, password, context);
     }
   }
 
@@ -237,7 +238,7 @@ class Authentication extends ChangeNotifier {
         }
       }
     } catch (e) {
-      provider.showMessage(
+      systemViewModel.showMessage(
           context: context,
           message: "Google sign in failed",
           type: ToastificationType.error,
@@ -246,17 +247,4 @@ class Authentication extends ChangeNotifier {
   }
 
 //retrieve user email
-  Future<String> userEmail() async {
-    final authService = AuthenticationService();
-    String userEmail = "";
-    final googleEmail = await authService.getSession('googleEmail');
-    final email = await authService.getSession('email');
-
-    if (googleEmail != null) {
-      userEmail = googleEmail.replaceAll(".", "dot");
-    } else if (email != null) {
-      userEmail = email.replaceAll(".", "dot");
-    }
-    return userEmail;
-  }
 }

@@ -35,7 +35,8 @@ class _InternetStatusWrapperState extends State<InternetStatusWrapper> {
                         backgroundColor: Colors.brown.shade100,
                         content: const Text(
                           'Internet connection lost',
-                          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold, color: Colors.white),
                           textAlign: TextAlign.center,
                         ),
                       ),
@@ -43,7 +44,6 @@ class _InternetStatusWrapperState extends State<InternetStatusWrapper> {
                   ).then((_) {
                     _isDialogVisible = false;
                   });
-
                 });
               }
             } else {

@@ -12,6 +12,7 @@ import 'package:toastification/toastification.dart';
 import '../test.dart';
 import '../utils/otp_html.dart';
 import '../viewmodel/provider.dart';
+import '../viewmodel/systemViewModel.dart';
 
 class NewPassword extends StatefulWidget {
   String email;
@@ -25,6 +26,7 @@ class NewPassword extends StatefulWidget {
 class _NewPasswordState extends State<NewPassword> {
   String? errorText;
   final TextEditingController passwordController = TextEditingController();
+  final systemViewModel = SystemViewModel();
   bool isLoading = false;
 
   @override
@@ -93,7 +95,7 @@ class _NewPasswordState extends State<NewPassword> {
                               .saveSession("email", email);
 
                           // display success message
-                          AppProvider().showMessage(
+                          systemViewModel.showMessage(
                               context: context,
                               message:
                                   "Your Password has been successfully Changed",
@@ -104,9 +106,8 @@ class _NewPasswordState extends State<NewPassword> {
                           Navigator.pushAndRemoveUntil(
                             context,
                             MaterialPageRoute(builder: (context) => Signin()),
-                                (route) => false, // Removes all previous routes
+                            (route) => false, // Removes all previous routes
                           );
-
                         }
                       },
                       child: isLoading

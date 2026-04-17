@@ -3,7 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:modal_bottom_sheet/modal_bottom_sheet.dart';
 import 'package:provider/provider.dart';
+import 'package:relief_app/view/editAccountDetails.dart';
 import 'package:relief_app/viewmodel/provider.dart';
+import 'package:relief_app/viewmodel/shiftsViewModel.dart';
+import 'package:relief_app/viewmodel/systemViewModel.dart';
 
 import '../../model/shifts.dart';
 
@@ -36,6 +39,8 @@ class _ShiftTileState extends State<ShiftTile> {
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<AppProvider>(context, listen: false);
+    final shiftsProvider = Provider.of<SystemViewModel>(context, listen: false);
+    final shiftViewModel = ShiftViewModel();
     Widget shiftTile = Placeholder();
 
     //Scheduled
@@ -58,7 +63,7 @@ class _ShiftTileState extends State<ShiftTile> {
         color: Colors.blue,
         backgroundColor: Theme.of(context).colorScheme.surface,
         onRefresh: () async {
-          provider.loadData(context);
+          shiftViewModel.loadData(context);
         },
         child: ListView.builder(
           itemCount: groupedShifts.length,
@@ -80,13 +85,13 @@ class _ShiftTileState extends State<ShiftTile> {
                 ),
 
                 // Shifts for this month
-                ...shifts.map((shift) => Consumer<AppProvider>(
-                      builder: (context, provider, child) => InkWell(
+                ...shifts.map((shift) => Consumer<ShiftViewModel>(
+                      builder: (context, shiftProvider, child) => InkWell(
                         splashColor: Colors.transparent,
                         highlightColor: Colors.transparent,
                         onLongPress: () {
                           cancelDeleteShift(shifts.indexOf(shift), shift,
-                              "Scheduled", provider);
+                              "Scheduled", shiftProvider);
                         },
                         child: Padding(
                           padding: const EdgeInsets.all(8.0),
@@ -127,7 +132,7 @@ class _ShiftTileState extends State<ShiftTile> {
                                           style: TextStyle(
                                               fontWeight: FontWeight.bold)),
                                       Text(
-                                          " ${provider.dateFormater(shift.startTime)}"),
+                                          " ${systemViewModel.dateFormater(shift.startTime)}"),
                                     ],
                                   ),
                                   const SizedBox(height: 5),
@@ -137,7 +142,7 @@ class _ShiftTileState extends State<ShiftTile> {
                                           style: TextStyle(
                                               fontWeight: FontWeight.bold)),
                                       Text(
-                                          " ${provider.dateFormater(shift.endTime)}"),
+                                          " ${systemViewModel.dateFormater(shift.endTime)}"),
                                     ],
                                   ),
                                   const SizedBox(height: 5),
@@ -175,11 +180,11 @@ class _ShiftTileState extends State<ShiftTile> {
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
                                           Checkbox(
-                                            value: provider.checkboxes()[
+                                            value: shiftProvider.checkboxes()[
                                                 shifts.indexOf(shift)],
                                             onChanged: (value) {
                                               setState(() {
-                                                provider.updateShiftStatus(
+                                                shiftProvider.updateShiftStatus(
                                                   shifts.indexOf(shift),
                                                   "${dbKey(shift.startTime.toString())}: ${shift.shiftType}",
                                                   context,
@@ -240,7 +245,7 @@ class _ShiftTileState extends State<ShiftTile> {
         color: Colors.blue,
         backgroundColor: Theme.of(context).colorScheme.surface,
         onRefresh: () async {
-          provider.loadData(context);
+          shiftViewModel.loadData(context);
         },
         child: ListView.builder(
           itemCount: groupedShifts.length,
@@ -267,7 +272,7 @@ class _ShiftTileState extends State<ShiftTile> {
                       splashColor: Colors.transparent,
                       onLongPress: () {
                         cancelDeleteShift(shifts.indexOf(shift), shift,
-                            "Completed", provider);
+                            "Completed", shiftViewModel);
                       },
                       child: Padding(
                         padding: const EdgeInsets.all(8.0),
@@ -307,7 +312,7 @@ class _ShiftTileState extends State<ShiftTile> {
                                         style: TextStyle(
                                             fontWeight: FontWeight.bold)),
                                     Text(
-                                        " ${provider.dateFormater(shift.startTime)}"),
+                                        " ${systemViewModel.dateFormater(shift.startTime)}"),
                                   ],
                                 ),
                                 const SizedBox(height: 5),
@@ -317,7 +322,7 @@ class _ShiftTileState extends State<ShiftTile> {
                                         style: TextStyle(
                                             fontWeight: FontWeight.bold)),
                                     Text(
-                                        " ${provider.dateFormater(shift.endTime)}"),
+                                        " ${systemViewModel.dateFormater(shift.endTime)}"),
                                   ],
                                 ),
                                 const SizedBox(height: 5),
@@ -406,7 +411,7 @@ class _ShiftTileState extends State<ShiftTile> {
         color: Colors.blue,
         backgroundColor: Theme.of(context).colorScheme.surface,
         onRefresh: () async {
-          provider.loadData(context);
+          shiftViewModel.loadData(context);
         },
         child: ListView.builder(
           itemCount: groupedShifts.length,
@@ -433,7 +438,7 @@ class _ShiftTileState extends State<ShiftTile> {
                       splashColor: Colors.transparent,
                       onLongPress: () {
                         cancelDeleteShift(shifts.indexOf(shift), shift,
-                            "Cancelled", provider);
+                            "Cancelled", shiftViewModel);
                       },
                       child: Padding(
                         padding: const EdgeInsets.all(8.0),
@@ -475,7 +480,7 @@ class _ShiftTileState extends State<ShiftTile> {
                                         style: TextStyle(
                                             fontWeight: FontWeight.bold)),
                                     Text(
-                                        " ${provider.dateFormater(shift.startTime)},",
+                                        " ${systemViewModel.dateFormater(shift.startTime)},",
                                         style: TextStyle(
                                             color: Colors.grey,
                                             fontSize: 13,
@@ -490,7 +495,7 @@ class _ShiftTileState extends State<ShiftTile> {
                                         style: TextStyle(
                                             fontWeight: FontWeight.bold)),
                                     Text(
-                                        " ${provider.dateFormater(shift.endTime)}",
+                                        " ${systemViewModel.dateFormater(shift.endTime)}",
                                         style: TextStyle(
                                             color: Colors.grey,
                                             fontSize: 13,
@@ -571,8 +576,8 @@ class _ShiftTileState extends State<ShiftTile> {
     return shiftTile;
   }
 
-  void cancelDeleteShift(
-      int index, Shifts shift, String shiftType, AppProvider provider) {
+  void cancelDeleteShift(int index, Shifts shift, String shiftType,
+      ShiftViewModel shiftViewModel) {
     showMaterialModalBottomSheet(
       backgroundColor: Theme.of(context).colorScheme.surface,
       shape: RoundedRectangleBorder(
@@ -616,7 +621,7 @@ class _ShiftTileState extends State<ShiftTile> {
                                     ),
                                     TextButton(
                                       onPressed: () async {
-                                        await provider.updateShiftStatus(
+                                        await shiftViewModel.updateShiftStatus(
                                             index,
                                             "${dbKey(shift.startTime.toString())}: ${shift.shiftType}",
                                             context,
@@ -679,7 +684,7 @@ class _ShiftTileState extends State<ShiftTile> {
                                     ),
                                     TextButton(
                                       onPressed: () async {
-                                        await provider.updateShiftStatus(
+                                        await shiftViewModel.updateShiftStatus(
                                             index,
                                             "${dbKey(shift.startTime.toString())}: ${shift.shiftType}",
                                             context,
@@ -742,7 +747,7 @@ class _ShiftTileState extends State<ShiftTile> {
                                       splashColor: Colors.transparent,
                                       highlightColor: Colors.transparent,
                                       onTap: () {
-                                        provider.updateShiftStatus(
+                                        shiftViewModel.updateShiftStatus(
                                             index,
                                             "${dbKey(shift.startTime.toString())}: ${shift.shiftType}",
                                             context,

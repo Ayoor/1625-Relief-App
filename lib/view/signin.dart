@@ -8,6 +8,7 @@ import 'package:relief_app/viewmodel/authentication.dart';
 import 'package:relief_app/viewmodel/provider.dart';
 import 'package:toastification/toastification.dart';
 import '../services/firebase_auth.dart';
+import '../viewmodel/systemViewModel.dart';
 import 'home_Screen.dart';
 
 class Signin extends StatefulWidget {
@@ -72,6 +73,7 @@ class _SigninState extends State<Signin> {
     }
   }
 
+  final SystemViewModel systemViewModel = SystemViewModel();
   @override
   Widget build(BuildContext context) {
     AppProvider provider = AppProvider();
@@ -192,7 +194,7 @@ class _SigninState extends State<Signin> {
                           try {
                             await auth.signIn(context, provider);
                           } catch (e) {
-                            provider.showMessage(
+                            systemViewModel.showMessage(
                               context: context,
                               message:
                                   "An error occurred while trying to sign in",
@@ -256,7 +258,7 @@ class _SigninState extends State<Signin> {
                           try {
                             await auth.googleSignin(context);
                           } catch (e) {
-                            provider.showMessage(
+                            systemViewModel.showMessage(
                               context: context,
                               message:
                                   "An error occurred while trying to sign in",

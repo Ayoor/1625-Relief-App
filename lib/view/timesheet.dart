@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import 'package:relief_app/utils/saveandopenPDF.dart';
 import 'package:relief_app/view/custom_widgets/timesheet_table.dart';
 import 'package:relief_app/viewmodel/provider.dart';
+import 'package:relief_app/viewmodel/systemViewModel.dart';
 import 'package:toastification/toastification.dart';
 
 import '../utils/time_sheet_exporter.dart';
@@ -413,6 +414,7 @@ class _TimeSheetState extends State<TimeSheet> {
 
   void showBottomSheet() {
     final provider = Provider.of<AppProvider>(context, listen: false);
+    final systemViewModel = SystemViewModel();
     showMaterialModalBottomSheet(
       backgroundColor: Theme.of(context).colorScheme.surface,
       shape: RoundedRectangleBorder(
@@ -447,7 +449,7 @@ class _TimeSheetState extends State<TimeSheet> {
                           locationShort,
                           "${dateFormater(startTime)} to ${dateFormater(endTime)}");
                       if (mounted) {
-                        provider.showMessage(
+                        systemViewModel.showMessage(
                             context: context,
                             message:
                                 "Your timesheet has been sent to your email",
@@ -491,7 +493,7 @@ class _TimeSheetState extends State<TimeSheet> {
                               total: provider.totalHours)
                           .newCEHTimeSheet();
                       if (mounted) {
-                        provider.showMessage(
+                        systemViewModel.showMessage(
                             context: context,
                             message: "Timesheet downloaded",
                             type: ToastificationType.success,

@@ -94,7 +94,7 @@ class _NewShiftState extends State<NewShift> {
                     ),
                     onPressed: () {
                       if (startTime != null) {
-                        provider.saveNewShifts(
+                        shiftViewModel.saveNewShifts(
                             context, provider.shifts, startTime!, endTime!);
                       } else {
                         Fluttertoast.showToast(
@@ -355,7 +355,7 @@ class _NewShiftState extends State<NewShift> {
                           ),
                           onPressed: () {
                             if (startTime != null && endTime != null) {
-                              provider.addShift(startTime!, endTime!,
+                              shiftViewModel.addShift(startTime!, endTime!,
                                   selectedLocation, context);
                             } else {
                               toastification.show(

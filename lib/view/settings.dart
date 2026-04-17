@@ -4,12 +4,14 @@ import 'package:permission_handler/permission_handler.dart' as AppSettings;
 import 'package:provider/provider.dart';
 import 'package:relief_app/view/changepassword.dart';
 import 'package:relief_app/viewmodel/provider.dart';
+import 'package:relief_app/viewmodel/userViewModel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:toastification/toastification.dart';
 import 'package:relief_app/view/custom_widgets/delete_confirmation.dart';
 
 import 'package:onesignal_flutter/onesignal_flutter.dart';
 import '../viewmodel/authentication.dart';
+import '../viewmodel/systemViewModel.dart';
 import '../viewmodel/theme.dart';
 
 class Settings extends StatefulWidget {
@@ -28,6 +30,7 @@ class _SettingsState extends State<Settings> {
   final Authentication authentication = Authentication();
   bool emailVerified = false;
   final AppProvider provider = AppProvider();
+  final SystemViewModel systemViewModel = SystemViewModel();
 
   @override
   void dispose() {
@@ -54,7 +57,7 @@ class _SettingsState extends State<Settings> {
 
   Future<bool> isEmailVerification() async {
     bool isemailauth = false;
-    String email = await provider.userEmail();
+    String email = await authentication.userEmail;
     await authentication.checkEmailExists(email);
     isemailauth = authentication.isEmailVerification;
     print("isemail = $isemailauth");
@@ -129,8 +132,8 @@ class _SettingsState extends State<Settings> {
           ),
         ),
       ),
-      body: Consumer2<ThemeProvider, AppProvider>(
-        builder: (context, themeProvider, appProvider, child) =>
+      body: Consumer2<ThemeProvider, UserViewModel>(
+        builder: (context, themeProvider, provider, child) =>
             SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           child: Padding(
@@ -225,7 +228,7 @@ class _SettingsState extends State<Settings> {
                           TextButton(
                             onPressed: () {
                               try {
-                                appProvider.deleteUser(context);
+                                provider.deleteUser(context);
                                 authentication.signOutUser(context);
                                 Navigator.pushAndRemoveUntil(
                                   context,
@@ -235,7 +238,7 @@ class _SettingsState extends State<Settings> {
                                   (route) => false,
                                 );
                               } catch (e) {
-                                appProvider.showMessage(
+                                systemViewModel.showMessage(
                                   context: context,
                                   message:
                                       "Action failed. Check internet or retry later.",

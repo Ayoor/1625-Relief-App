@@ -5,6 +5,7 @@ import 'package:relief_app/test.dart';
 import 'package:relief_app/view/adding_new_shift.dart';
 import 'package:relief_app/view/custom_widgets/SideBar.dart';
 import 'package:relief_app/view/custom_widgets/shift_tile.dart';
+import 'package:relief_app/viewmodel/calculations.dart';
 import '../viewmodel/provider.dart';
 
 class AllShifts extends StatefulWidget {
@@ -24,11 +25,9 @@ class _AllShiftsState extends State<AllShifts>
     _tabController = TabController(length: 3, vsync: this);
   }
 
-
   @override
   Widget build(BuildContext context) {
-
-    return Consumer<AppProvider>(
+    return Consumer<Calculations>(
       builder: (context, provider, child) => Scaffold(
         // drawer: Sidebar(),
         floatingActionButton: SizedBox(
@@ -38,9 +37,8 @@ class _AllShiftsState extends State<AllShifts>
               Navigator.push(context,
                   MaterialPageRoute(builder: (context) => const NewShift()));
             },
-
             backgroundColor: Colors.orange,
-            child:  Text(
+            child: Text(
               "New Shift",
               style: TextStyle(color: Colors.white),
             ),
@@ -60,7 +58,7 @@ class _AllShiftsState extends State<AllShifts>
           title: TabBar(
             indicatorColor: Colors.orange,
             controller: _tabController,
-            tabs:  [
+            tabs: [
               Tab(
                   child:
                       Text("Scheduled", style: TextStyle(color: Colors.white))),
@@ -80,20 +78,32 @@ class _AllShiftsState extends State<AllShifts>
             children: [
               // Tab 1 - Scheduled Shifts
               if (!provider.isLoading)
-              provider.scheduledShifts.isEmpty
-                  ? const Center(child: Text("No shift Scheduled yet"))
-                  : ShiftTile(
+                provider.scheduledShifts.isEmpty
+                    ? const Center(child: Text("No shift Scheduled yet"))
+                    : ShiftTile(
+                        shiftType: "Scheduled",
+                      ),
 
-                      shiftType: "Scheduled",
-                    ),
-              if(provider.isLoading)
-                Column(mainAxisAlignment: MainAxisAlignment.center,
+              if (provider.isLoading)
+                Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    SizedBox(height:30, width:30,child: CircularProgressIndicator(color: Colors.orange, backgroundColor: Colors.blue,)),
-                    SizedBox(height: 10,),Text("Fetching shifts", style: TextStyle(fontWeight: FontWeight.bold),)
+                    SizedBox(
+                        height: 30,
+                        width: 30,
+                        child: CircularProgressIndicator(
+                          color: Colors.orange,
+                          backgroundColor: Colors.blue,
+                        )),
+                    SizedBox(
+                      height: 10,
+                    ),
+                    Text(
+                      "Fetching shifts",
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    )
                   ],
                 ),
-
 
               // Tab 2 - Completed Shifts
               provider.completedShifts.isEmpty
@@ -105,7 +115,7 @@ class _AllShiftsState extends State<AllShifts>
               provider.cancelledShifts.isEmpty
                   ? const Center(child: Text("No cancelled shift"))
                   : ShiftTile(
-                                           shiftType: "Cancelled",
+                      shiftType: "Cancelled",
                     ),
             ],
           ),

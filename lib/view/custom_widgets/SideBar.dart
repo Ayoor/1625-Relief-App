@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:relief_app/view/account.dart';
 import 'package:relief_app/view/settings.dart';
 import 'package:relief_app/viewmodel/authentication.dart';
+import 'package:relief_app/viewmodel/userViewModel.dart';
 
 import '../../viewmodel/provider.dart';
 import '../signin.dart';
@@ -17,7 +18,7 @@ class Sidebar extends StatefulWidget {
 
 class _SidebarState extends State<Sidebar> {
   setUser() async {
-    final provider = Provider.of<AppProvider>(context, listen: false);
+    final provider = Provider.of<UserViewModel>(context, listen: false);
     final user = await provider.fetchUser(context);
     if (user != null) {
       if (mounted) {

@@ -7,8 +7,13 @@ import 'package:relief_app/utils/connection_checker.dart';
 import 'package:relief_app/view/signin.dart';
 import 'package:relief_app/view/custom_widgets/internetstatuswrapper.dart';
 import 'package:relief_app/view/custom_widgets/splashscreen.dart';
+import 'package:relief_app/viewmodel/authentication.dart';
+import 'package:relief_app/viewmodel/calculations.dart';
 import 'package:relief_app/viewmodel/provider.dart';
+import 'package:relief_app/viewmodel/shiftsViewModel.dart';
+import 'package:relief_app/viewmodel/systemViewModel.dart';
 import 'package:relief_app/viewmodel/theme.dart';
+import 'package:relief_app/viewmodel/userViewModel.dart';
 
 import 'firebase_options.dart';
 
@@ -29,6 +34,11 @@ void main() async {
         ChangeNotifierProvider(create: (context) => AppProvider()),
         ChangeNotifierProvider(create: (context) => ThemeProvider()),
         ChangeNotifierProvider(create: (context) => ConnectivityProvider()),
+        ChangeNotifierProvider(create: (context) => Calculations()),
+        ChangeNotifierProvider(create: (context) => ShiftViewModel()),
+        ChangeNotifierProvider(create: (context) => SystemViewModel()),
+        ChangeNotifierProvider(create: (context) => UserViewModel()),
+        ChangeNotifierProvider(create: (context) => Authentication()),
       ],
       child: const MyApp(),
     ),
