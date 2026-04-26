@@ -55,16 +55,6 @@ class AppProvider extends ChangeNotifier {
   final Authentication auth = Authentication();
   final SystemViewModel systemVM = SystemViewModel();
 
-  void removeShift(int index, BuildContext context) {
-    shifts.removeAt(index);
-    systemVM.showMessage(
-        context: context,
-        message: "Shift Removed",
-        type: ToastificationType.info,
-        icon: Icons.info);
-    notifyListeners();
-  }
-
   void get clearSavedShifts => _clearSavedShifts();
 
   //clear shifts from provider when user logs out to prevent data leak between accounts
@@ -515,10 +505,6 @@ class AppProvider extends ChangeNotifier {
       _compDec = 0;
 
   double get compJan => _compJan;
-
-  bool isDarkMode(BuildContext context) {
-    return Theme.of(context).brightness == Brightness.dark;
-  }
 
   // }
   double _totalHours = 0;

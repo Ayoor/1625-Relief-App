@@ -6,6 +6,7 @@ import 'package:relief_app/view/adding_new_shift.dart';
 import 'package:relief_app/view/custom_widgets/SideBar.dart';
 import 'package:relief_app/view/custom_widgets/shift_tile.dart';
 import 'package:relief_app/viewmodel/calculations.dart';
+import 'package:relief_app/viewmodel/shiftsViewModel.dart';
 import '../viewmodel/provider.dart';
 
 class AllShifts extends StatefulWidget {
@@ -27,7 +28,7 @@ class _AllShiftsState extends State<AllShifts>
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<Calculations>(
+    return Consumer<ShiftViewModel>(
       builder: (context, provider, child) => Scaffold(
         // drawer: Sidebar(),
         floatingActionButton: SizedBox(

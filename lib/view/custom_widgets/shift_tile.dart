@@ -38,8 +38,8 @@ class _ShiftTileState extends State<ShiftTile> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<AppProvider>(context, listen: false);
-    final shiftsProvider = Provider.of<SystemViewModel>(context, listen: false);
+    final provider = Provider.of<ShiftViewModel>(context, listen: false);
+    // final shiftsProvider = Provider.of<SystemViewModel>(context, listen: false);
     final shiftViewModel = ShiftViewModel();
     Widget shiftTile = Placeholder();
 

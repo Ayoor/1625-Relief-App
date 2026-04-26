@@ -124,6 +124,11 @@ class SystemViewModel extends ChangeNotifier {
     }
   }
 
+//check if dark mode is enabled
+  bool isDarkMode(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark;
+  }
+
   Future<DateTime?> getLastLogin(DatabaseReference dbRef) async {
     final snapshot = await dbRef.get();
     if (snapshot.exists) {

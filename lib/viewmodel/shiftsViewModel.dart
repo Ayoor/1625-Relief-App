@@ -18,27 +18,22 @@ class ShiftViewModel extends ChangeNotifier {
 
   final UserViewModel userViewModel = UserViewModel();
   final Authentication auth = Authentication();
-  ShiftStatusModel shiftStatusModel = ShiftStatusModel(
-    [],
-    [],
-    [],
-    [],
-  );
+
   // Getters to access model data from the UI
-  List<Shifts> get _shifts => shiftStatusModel.shifts;
-  List<Shifts> get _completedShifts => shiftStatusModel.completedShifts;
-  List<Shifts> get _scheduledShifts => shiftStatusModel.scheduledShifts;
-  List<Shifts> get _cancelledShifts => shiftStatusModel.cancelledShifts;
+  List<Shifts> shifts = [];
+  List<Shifts> completedShifts = [];
+  List<Shifts> scheduledShifts = [];
+  List<Shifts> cancelledShifts = [];
   String _notificationID = "";
   String _shiftCompleteNotificationID = "";
   SystemData systemData = SystemData();
-  bool get isLoading => systemData.isLoading;
+  bool isLoading = true;
   List<bool> _isCheckedList = [];
 
 //  ********* remove shift *********
 
   void removeShift(int index, BuildContext context) {
-    _shifts.removeAt(index);
+    shifts.removeAt(index);
     systemViewModel.showMessage(
       context: context,
       message: "Shift Removed",
@@ -58,7 +53,7 @@ class ShiftViewModel extends ChangeNotifier {
     // Check if there's already a shift with the same start time
     bool isDuplicate = false;
 
-    if (_shifts.any((shift) =>
+    if (shifts.any((shift) =>
         (start.isBefore(shift.endTime) && end.isAfter(shift.startTime)))) {
       isDuplicate = true;
     }
@@ -72,7 +67,7 @@ class ShiftViewModel extends ChangeNotifier {
           icon: Icons.warning);
     } else {
       // If not a duplicate, add the shift
-      _shifts.add(Shifts(
+      shifts.add(Shifts(
         startTime: start,
         endTime: end,
         location: location,
@@ -103,9 +98,9 @@ class ShiftViewModel extends ChangeNotifier {
 
   // retrieve shifts from database
   Future fetchShifts(BuildContext context) async {
-    _completedShifts.clear();
-    _scheduledShifts.clear();
-    _cancelledShifts.clear();
+    completedShifts.clear();
+    scheduledShifts.clear();
+    cancelledShifts.clear();
     String email = await auth.userEmail;
     final DatabaseReference dbRef = FirebaseDatabase.instance.ref();
 
@@ -132,7 +127,7 @@ class ShiftViewModel extends ChangeNotifier {
                   dateofAction: shiftData['dateofAction'],
                   duration: shiftData['duration'].toDouble(),
                 );
-                _scheduledShifts.add(shift);
+                scheduledShifts.add(shift);
               } catch (e) {
                 systemViewModel.showMessage(
                     context: context,
@@ -155,7 +150,7 @@ class ShiftViewModel extends ChangeNotifier {
                   dateofAction: shiftData['dateofAction'],
                   duration: shiftData['duration'].toDouble(),
                 );
-                _cancelledShifts.add(shift);
+                cancelledShifts.add(shift);
               } catch (e) {
                 systemViewModel.showMessage(
                     context: context,
@@ -178,7 +173,7 @@ class ShiftViewModel extends ChangeNotifier {
                   dateofAction: shiftData['dateofAction'],
                   duration: shiftData['duration'].toDouble(),
                 );
-                _completedShifts.add(shift);
+                completedShifts.add(shift);
               } catch (e) {
                 systemViewModel.showMessage(
                     context: context,
@@ -189,12 +184,11 @@ class ShiftViewModel extends ChangeNotifier {
             }
           });
 
-          _scheduledShifts.sort((a, b) => a.startTime.compareTo(b.startTime));
-          _cancelledShifts.sort((a, b) => a.startTime.compareTo(b.startTime));
-          _completedShifts.sort((a, b) => a.startTime.compareTo(b.startTime));
-          shiftStatusModel.completedShifts =
-              shiftStatusModel.completedShifts.reversed.toList();
-
+          scheduledShifts.sort((a, b) => a.startTime.compareTo(b.startTime));
+          cancelledShifts.sort((a, b) => a.startTime.compareTo(b.startTime));
+          completedShifts.sort((a, b) => a.startTime.compareTo(b.startTime));
+          completedShifts = completedShifts.reversed.toList();
+          isLoading = false;
           notifyListeners();
         } else {
           systemViewModel.showMessage(
@@ -203,7 +197,7 @@ class ShiftViewModel extends ChangeNotifier {
               type: ToastificationType.error,
               icon: Icons.cancel);
         }
-
+        isLoading = false;
         notifyListeners();
       } else {
         return [];
@@ -421,7 +415,7 @@ class ShiftViewModel extends ChangeNotifier {
     }
     await fetchShifts(context);
 
-    if (_scheduledShifts.any((shift) =>
+    if (scheduledShifts.any((shift) =>
         (start.isBefore(shift.endTime) && end.isAfter(shift.startTime)))) {
       systemViewModel.showMessage(
         context: context,
@@ -505,13 +499,13 @@ class ShiftViewModel extends ChangeNotifier {
     } catch (e) {
       // Handle error if needed
     } finally {
-      systemData.isLoading = false;
+      isLoading = false;
       notifyListeners();
     }
   }
 
   List<bool> checkboxes() {
-    _isCheckedList = List<bool>.filled(_scheduledShifts.length, false);
+    _isCheckedList = List<bool>.filled(scheduledShifts.length, false);
     return _isCheckedList;
   }
 }

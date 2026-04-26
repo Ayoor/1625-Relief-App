@@ -60,7 +60,7 @@ class UserViewModel extends ChangeNotifier {
     } catch (e) {
       systemVM.showMessage(
         context: context,
-        message: "Error deleting user",
+        message: "Unable to delete user",
         type: ToastificationType.error,
         icon: Icons.cancel,
       );
